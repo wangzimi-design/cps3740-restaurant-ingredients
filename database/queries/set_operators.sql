@@ -1,0 +1,3 @@
+-- Pending: SET-01 UNION, SET-02 INTERSECT, and SET-03 set difference.
+-- MySQL 8.0.31 and later support INTERSECT and EXCEPT. Use EXCEPT for the MINUS requirement.
+-- For older supported servers, use DISTINCT with EXISTS or NOT EXISTS on non-null IDs.

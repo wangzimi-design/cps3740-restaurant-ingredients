@@ -1,0 +1,2 @@
+-- Pending: create two views, each combining two or three tables.
+-- Suggested subjects: supplier catalog detail and batch expiry detail.

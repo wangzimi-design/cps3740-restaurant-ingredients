@@ -1,0 +1,2 @@
+-- Pending: add two independent queries that each use GROUP BY and HAVING.
+-- Suggested subjects: suppliers per ingredient and purchase totals per supplier.

@@ -1,0 +1,2 @@
+-- Pending: implement and test one stored procedure using a MySQL cursor.
+-- Use MySQL DELIMITER declarations if the procedure contains multiple statements.

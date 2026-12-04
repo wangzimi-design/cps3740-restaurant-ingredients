@@ -1,0 +1,3 @@
+-- Pending Professor Confirmation: internal target is 13 independent JOIN queries,
+-- including at least five OUTER JOIN queries. Label each final query JOIN-01 onward.
+-- Seed scenarios include ingredients with no suppliers and a supplier with no purchases.

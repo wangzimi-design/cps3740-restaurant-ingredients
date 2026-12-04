@@ -1,0 +1,2 @@
+-- Pending: add three independent nested queries with labeled inner and outer queries.
+-- Use catalog coverage, stock availability, or purchase cost as subjects.

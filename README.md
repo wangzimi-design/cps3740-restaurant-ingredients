@@ -1,5 +1,7 @@
 # Restaurant Ingredient Inventory and Procurement Management System
 
+CPS3740 Database Management System Final Project: Restaurant Ingredients Management System (MySQL + Python)
+
 CPS3740 Phase 1 provides a Tkinter desktop application backed by MySQL. Dashboard and Categories are functional. The other seven navigation routes are development entry points. See [project specification](PROJECT_SPEC.md), [requirements checklist](docs/REQUIREMENTS_CHECKLIST.md), and [handoff](docs/HANDOFF.md) for scope and current status.
 
 ## Windows setup

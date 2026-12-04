@@ -24,9 +24,9 @@ def check_version(cursor):
     cursor.execute('SELECT VERSION() AS version')
     version = cursor.fetchone()['version']
     match = re.match(r'(\d+)\.(\d+)\.(\d+)', version)
-    if (not match or 'mariadb' in version.lower() or int(match[1]) != 8
+    if (not match or 'mariadb' in version.lower()
             or tuple(map(int, match.groups())) < (8, 0, 16)):
-        raise InitializationError(f'MySQL 8.x starting at 8.0.16 is required. Server reports {version}.')
+        raise InitializationError(f'MySQL 8.0.16+ is required. Server reports {version}.')
     return version
 
 

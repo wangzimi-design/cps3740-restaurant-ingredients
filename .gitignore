@@ -229,3 +229,4 @@ __marimo__/
 *.py[cod]
 .mysql-dev/
 ~$*.docx
+.DS_Store

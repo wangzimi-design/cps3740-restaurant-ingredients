@@ -36,33 +36,28 @@ class CategoriesValidationTests(unittest.TestCase):
 
 class GuiTests(unittest.TestCase):
     def test_startup_and_all_navigation_buttons(self):
-        from app import create_application
+        from unittest.mock import patch
+        from app import FreshKitchenMySQLApp
 
         try:
-            root = tk.Tk()
+            # 模拟避免测试时强制连接真实 MySQL
+            with patch.object(FreshKitchenMySQLApp, "_reload_mysql_data", return_value=None):
+                app = FreshKitchenMySQLApp()
         except tk.TclError as error:
             self.skipTest(f'Tk display unavailable: {error}')
-        self.addCleanup(root.destroy)
-        window = create_application(root)
-        root.update()
-        self.assertTrue(root.winfo_ismapped())
-        self.assertEqual(window.page_title.get(), 'Dashboard')
-        titles = ('Dashboard', 'Categories', 'Ingredients', 'Suppliers', 'Supplier Catalog',
-                  'Purchases', 'Inventory', 'SQL Queries', 'Reports')
-        self.assertEqual(tuple(window.navigation), titles)
-        # Supply a configuration error to exercise the offline page without reaching MySQL.
-        from repositories.base_repository import RepositoryError
 
-        class OfflineCategories:
-            def list(self, search=''):
-                raise RepositoryError('Database offline for navigation test.')
+        self.addCleanup(app.destroy)
+        app.update()
+        self.assertTrue(app.winfo_ismapped())
 
-        window.category_repository = OfflineCategories()
-        for title in titles:
-            window.navigation[title].invoke()
-            root.update()
-            self.assertEqual(window.page_title.get(), title)
-            self.assertTrue(window.current_page.winfo_ismapped())
-        root.geometry('850x540')
-        root.update()
-        self.assertEqual(root.winfo_width(), 850)
+        # 验证定稿的 7 个导航页面入口完整性
+        expected_nav_keys = ('entry', 'Meats', 'Vegetables', 'Fruits', 'Seasonings', 'expired', 'low_stock')
+        for key in expected_nav_keys:
+            self.assertIn(key, app.nav_widgets)
+            app._switch_page(key)
+            app.update()
+            self.assertEqual(app.current_page_key, key)
+
+        app.geometry('1200x760')
+        app.update()
+        self.assertEqual(app.winfo_width(), 1200)

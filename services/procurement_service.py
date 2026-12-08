@@ -1,3 +1,31 @@
+
+# 真实餐厅批发参考价格字典 (CNY)
+DEFAULT_PRICE_MAP = {
+    # 肉类 & 海鲜
+    "Wagyu Beef Brisket": 128.00, "Beef Steak": 85.00, "Ground Beef": 48.00,
+    "Lamb Chops": 92.00, "Pork Chops": 36.00, "Pork Spare Ribs": 42.00,
+    "Ground Pork": 28.00, "Bacon": 35.00, "Chicken Breast": 19.50,
+    "Chicken Thigh": 18.00, "Free-Range Chicken": 32.00, "Salmon": 88.00,
+    "Shrimp": 58.00, "Squid": 38.00, "Eggs": 0.85,
+    # 蔬菜
+    "Asparagus": 26.00, "Fresh Green Asparagus": 26.00, "Broccoli": 8.50,
+    "Tomato": 6.50, "Organic Baby Bok Choy": 7.00, "Butter Lettuce": 9.00,
+    "Lettuce": 6.00, "Cucumber": 5.00, "Eggplant": 7.50, "Green Beans": 11.00,
+    "Cabbage": 4.00, "Onion": 4.50, "Potato": 4.20, "Carrot": 5.00,
+    "Bell Pepper": 9.50, "Sweet Corn": 7.00, "Sweet Potato": 5.50,
+    "Summer Squash": 8.00, "Fresh Cilantro": 12.00,
+    # 水果
+    "Golden Durian": 68.00, "Fresh Blueberries": 22.00, "Strawberry": 32.00,
+    "Red Strawberries": 32.00, "Apple": 9.50, "Banana": 6.50, "Orange": 8.00,
+    "Pear": 7.50, "Watermelon": 4.50, "Cantaloupe": 8.50, "Fresh Yellow Lemons": 12.00,
+    # 调料 & 粮油干货
+    "White Rice": 5.50, "Wheat Flour": 6.00, "Dried Pasta": 14.00,
+    "Dried Beans": 12.00, "Dried Lentils": 15.00, "Peanuts": 16.00,
+    "Cornmeal": 6.50, "Tomato Paste": 18.00, "Aged Black Vinegar": 25.00,
+    "Premium Soy Sauce": 28.00, "Sichuan Pepper Oil": 35.00, "Bird's Eye Chili": 24.00,
+    "Salt": 3.00, "Sugar": 5.50, "Baking Powder": 15.00,
+}
+
 import csv
 import datetime as dt
 import os
@@ -510,20 +538,45 @@ class ProcurementService:
         for row in rows:
             if not row or not row[0]:
                 continue
-            p_date_raw = str(row[5]).strip()[:10] if len(row) > 5 and row[5] else dt.date.today().strftime('%Y-%m-%d')
-            shelf_life = int(row[6]) if len(row) > 6 and row[6] not in (None, '') else 7
-            if len(row) > 7 and row[7]:
-                exp_date_raw = str(row[7]).strip()[:10]
+            # 兼容 datetime/date 对象及字符串
+            raw_p = row[5] if len(row) > 5 else None
+            if hasattr(raw_p, 'strftime'):
+                p_date_raw = raw_p.strftime('%Y-%m-%d')
+            elif raw_p:
+                p_date_raw = str(raw_p).strip()[:10].replace('/', '-')
             else:
-                p_dt = dt.datetime.strptime(p_date_raw, '%Y-%m-%d').date()
+                p_date_raw = dt.date.today().strftime('%Y-%m-%d')
+
+            try:
+                shelf_life = int(float(row[6])) if len(row) > 6 and row[6] not in (None, '') else 7
+            except (ValueError, TypeError):
+                shelf_life = 7
+
+            raw_exp = row[7] if len(row) > 7 else None
+            if hasattr(raw_exp, 'strftime'):
+                exp_date_raw = raw_exp.strftime('%Y-%m-%d')
+            elif raw_exp:
+                exp_date_raw = str(raw_exp).strip()[:10].replace('/', '-')
+            else:
+                try:
+                    p_dt = dt.datetime.strptime(p_date_raw, '%Y-%m-%d').date()
+                except ValueError:
+                    p_dt = dt.date.today()
+                    p_date_raw = p_dt.strftime('%Y-%m-%d')
                 exp_date_raw = (p_dt + dt.timedelta(days=shelf_life)).strftime('%Y-%m-%d')
 
-            unit_price = 10.0
+            name_clean = str(row[0]).strip()
+            # 优先从文件第10列读取，若无或格式错误则从参考价格字典匹配，最后兜底合理估值
+            unit_price = None
             if len(row) > 9 and row[9] not in (None, ''):
                 try:
-                    unit_price = float(row[9])
-                except ValueError:
-                    unit_price = 10.0
+                    val = float(str(row[9]).replace('¥', '').replace('$', '').strip())
+                    if val > 0:
+                        unit_price = val
+                except (ValueError, TypeError):
+                    pass
+            if unit_price is None:
+                unit_price = DEFAULT_PRICE_MAP.get(name_clean, 15.00)
 
             item = {
                 'name': str(row[0]).strip(),

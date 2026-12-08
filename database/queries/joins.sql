@@ -40,6 +40,42 @@ SELECT
 FROM purchases p
 INNER JOIN supplier_ingredients si ON si.supplier_ingredient_id = p.supplier_ingredient_id
 RIGHT OUTER JOIN suppliers s ON s.supplier_id = si.supplier_id
-ORDER BY s.supplier_id, p.purchase_date;-- Pending Professor Confirmation: internal target is 13 independent JOIN queries,
--- including at least five OUTER JOIN queries. Label each final query JOIN-01 onward.
--- Seed scenarios include ingredients with no suppliers and a supplier with no purchases.
+ORDER BY s.supplier_id, p.purchase_date;
+
+-- JOIN-04: LEFT OUTER JOIN (Find categories that currently have NO ingredients assigned)
+SELECT 
+    c.category_id, 
+    c.category_name, 
+    i.ingredient_name
+FROM categories c
+LEFT OUTER JOIN ingredients i ON c.category_id = i.category_id
+WHERE i.ingredient_id IS NULL;
+
+-- JOIN-05: LEFT OUTER JOIN (Find supplier ingredients that have NEVER been purchased)
+SELECT 
+    si.supplier_ingredient_id,
+    s.supplier_name,
+    i.ingredient_name,
+    si.quoted_unit_price
+FROM supplier_ingredients si
+INNER JOIN suppliers s ON s.supplier_id = si.supplier_id
+INNER JOIN ingredients i ON i.ingredient_id = si.ingredient_id
+LEFT OUTER JOIN purchases p ON p.supplier_ingredient_id = si.supplier_ingredient_id
+WHERE p.purchase_id IS NULL;
+
+-- JOIN-06: FULL OUTER JOIN simulation using UNION (All suppliers and all ingredients catalog comparison)
+SELECT 
+    s.supplier_name, 
+    i.ingredient_name, 
+    si.quoted_unit_price
+FROM suppliers s
+LEFT OUTER JOIN supplier_ingredients si ON s.supplier_id = si.supplier_id
+LEFT OUTER JOIN ingredients i ON si.ingredient_id = i.ingredient_id
+UNION
+SELECT 
+    s.supplier_name, 
+    i.ingredient_name, 
+    si.quoted_unit_price
+FROM ingredients i
+LEFT OUTER JOIN supplier_ingredients si ON i.ingredient_id = si.ingredient_id
+LEFT OUTER JOIN suppliers s ON si.supplier_id = s.supplier_id;

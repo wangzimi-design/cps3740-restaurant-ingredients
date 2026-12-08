@@ -58,5 +58,4 @@ LEFT JOIN supplier_ingredients si ON si.ingredient_id = i.ingredient_id
 LEFT JOIN purchases p ON p.supplier_ingredient_id = si.supplier_ingredient_id
 LEFT JOIN inventory_batches b ON b.purchase_id = p.purchase_id
 GROUP BY i.ingredient_id, i.ingredient_name, c.category_name, i.unit, i.reorder_level
-HAVING available_quantity <= i.reorder_level;-- Pending: create two views, each combining two or three tables.
--- Suggested subjects: supplier catalog detail and batch expiry detail.
+HAVING available_quantity <= i.reorder_level;-- Pending: create two views, each combining two or three tables.- Suggested subjects: supplier catalog detail and batch expiry detail.

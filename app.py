@@ -884,3 +884,5 @@ class FreshKitchenMySQLApp(tk.Tk):
 if __name__ == "__main__":
     app = FreshKitchenMySQLApp()
     app.mainloop()
+def create_application(root=None):
+    return FreshKitchenMySQLApp()

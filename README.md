@@ -1,3 +1,4 @@
+
 # FreshPantry
 
 **Restaurant Ingredient Inventory and Procurement Management System**  
@@ -110,3 +111,4 @@ python -m unittest discover -s tests -v
 ```
 
 [Project specification](PROJECT_SPEC.md) · [Database contract](docs/DATABASE_CONTRACT.md) · [Course requirements checklist](docs/REQUIREMENTS_CHECKLIST.md)
+
